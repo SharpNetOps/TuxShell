@@ -1,0 +1,30 @@
+# Build outputs
+/target/
+/dist/
+/shots/
+# Machine-specific compiler path mappings
+/.cargo/config.toml
+/.cargo/config
+*.pfx
+*.p12
+*.dmp
+
+# Local profiles and credentials
+*.sqlite*
+*.log
+profile.lock
+.env
+.env.*
+!.env.example
+*.pem
+*.ppk
+*.key
+id_rsa
+id_ed25519
+id_ecdsa
+
+# Editor and OS files
+/.idea/
+.vs/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,48 @@
+[workspace]
+members = ["xtask"]
+default-members = ["."]
+resolver = "3"
+
+[package]
+name = "tuxshell"
+version = "0.3.0"
+edition = "2024"
+publish = false
+description = "A Windows SSH client with saved hosts, server key verification and tabbed terminals"
+authors = ["SharpNetOps"]
+license = "MIT"
+repository = "https://github.com/SharpNetOps/TuxShell"
+readme = "README.md"
+
+[dependencies]
+eframe = { version = "0.33.3", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+image = { version = "0.25", default-features = false, features = ["ico"] }
+rusqlite = { version = "0.37", features = ["bundled"] }
+russh = { version = "0.66", default-features = false, features = ["ring", "key-rsa", "key-ecdsa", "key-encryption", "cipher-aes-ctr", "cipher-aes-gcm", "kex-dh", "kex-ecdh"] }
+tokio = { version = "1", features = ["rt", "net", "time", "sync", "macros"] }
+vt100 = "0.18"
+ab_glyph = "0.2"
+base64 = "0.22"
+sha2 = "0.10"
+uuid = { version = "1", features = ["v4"] }
+chrono = "0.4"
+zeroize = "1.8"
+unicode-general-category = "1"
+arboard = { version = "3", default-features = false }
+rfd = "0.17"
+
+[dev-dependencies]
+tempfile = "3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Security_Credentials", "Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = true
+lto = "thin"
