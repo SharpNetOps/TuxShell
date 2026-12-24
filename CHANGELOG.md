@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Updated bundled SQLite to fix CVE-2026-119375.
+
 ## 0.3.0
 
 Windows x64 release candidate. See the [installation guide](README.md#install-on-windows-x64) and [release checklist](docs/releasing.md).
