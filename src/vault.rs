@@ -116,7 +116,6 @@ mod windows {
     }
 }
 #[cfg(not(windows))]
-
 impl Vault for Native {
     fn load(&self, _: &str) -> Result<Secret> {
         Err(UNAVAILABLE)
