@@ -95,6 +95,7 @@ pub const OUTPUT_PER_TURN: usize = 65536;
 // Terminal
 pub const INITIAL_COLUMNS: usize = 80;
 pub const INITIAL_ROWS: usize = 24;
+#[cfg(windows)]
 pub const TERMINAL_FONT: &str = "Consolas";
 pub const INITIAL_FONT_SIZE: f32 = 15.0;
 pub const MINIMUM_FONT_SIZE: f32 = 9.0;

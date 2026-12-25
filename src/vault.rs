@@ -1,5 +1,5 @@
 //! Credentials are keyed to a single login AND a single verified server key.
-use crate::host::{Host, Key, Result, valid_secret};
+use crate::host::{Host, Key, Result};
 use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
@@ -20,11 +20,11 @@ pub trait Vault: Send + Sync {
     fn save(&self, id: &str, value: &str) -> Result<()>;
     fn erase(&self, id: &str) -> Result<()>;
 }
-
 pub struct Native;
 #[cfg(windows)]
 mod windows {
     use super::*;
+    use crate::host::valid_secret;
     use windows_sys::Win32::{
         Foundation::{
             ERROR_ACCESS_DENIED, ERROR_NO_SUCH_LOGON_SESSION, ERROR_NOT_FOUND, GetLastError,
@@ -116,6 +116,7 @@ mod windows {
     }
 }
 #[cfg(not(windows))]
+
 impl Vault for Native {
     fn load(&self, _: &str) -> Result<Secret> {
         Err(UNAVAILABLE)
