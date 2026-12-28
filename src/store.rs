@@ -108,9 +108,15 @@ fn changed(n: rusqlite::Result<usize>) -> Result<()> {
 
 impl Store {
     pub fn open() -> Result<Self> {
+        #[cfg(windows)]
         let base = std::env::var_os("LOCALAPPDATA")
             .map(PathBuf::from)
-            .or_else(|| std::env::var_os("XDG_DATA_HOME").map(PathBuf::from))
+            .filter(|p| p.is_absolute())
+            .ok_or(PROFILE)?;
+        #[cfg(not(windows))]
+        let base = std::env::var_os("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .filter(|p| p.is_absolute())
             .or_else(|| std::env::var_os("HOME").map(|p| PathBuf::from(p).join(".local/share")))
             .filter(|p| p.is_absolute())
             .ok_or(PROFILE)?;
@@ -119,6 +125,18 @@ impl Store {
 
     pub(crate) fn at(root: &Path) -> Result<Self> {
         check_path(root, true)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+            fs::DirBuilder::new()
+                .recursive(true)
+                .mode(0o700)
+                .create(root)
+                .map_err(|_| PROFILE)?;
+            check_path(root, true)?;
+            fs::set_permissions(root, fs::Permissions::from_mode(0o700)).map_err(|_| PROFILE)?;
+        }
+        #[cfg(not(unix))]
         fs::create_dir_all(root).map_err(|_| PROFILE)?;
         let lock = root.join(SINGLE_INSTANCE_LOCK);
         check_path(&lock, false)?;
@@ -304,6 +322,24 @@ mod tests {
             algorithm: "ssh-ed25519".into(),
         }
     }
+    #[test]
+    #[cfg(unix)]
+    fn private_profile_and_literal_key_path() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("profile");
+        let db = Store::at(&root).unwrap();
+        assert_eq!(
+            fs::metadata(root).unwrap().permissions().mode() & 0o777,
+            0o700
+        );
+        let mut h = sample("Linux", "localhost");
+        let path = "/home/test/.ssh/a\\b ";
+        h.key_path = Some(path.into());
+        let saved = db.save(h).unwrap();
+        assert_eq!(db.host(&saved.id).unwrap().key_path.as_deref(), Some(path));
+    }
+
     #[test]
     fn persistent_profile_and_lock() {
         let root = tempfile::tempdir().unwrap();

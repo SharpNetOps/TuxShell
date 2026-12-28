@@ -617,8 +617,13 @@ impl Editor {
                     .set_title("Select private key")
                     .pick_file()
             {
-                self.path = file.to_string_lossy().to_string();
-                self.error = None;
+                if let Some(path) = file.to_str() {
+                    self.path = path.to_owned();
+                    self.error = None;
+                } else {
+                    self.path.clear();
+                    self.error = Some("Select a key with a UTF-8 file path.");
+                }
             }
             cy += 51.;
         }
@@ -782,7 +787,7 @@ impl TuxShell {
         }
     }
 
-    fn remove_saved(&self, h: &Host, remove_host: bool) -> Result<()> {
+    fn remove_saved(&mut self, h: &Host, remove_host: bool) -> Result<()> {
         if self.busy(&h.id) {
             return Err(IN_USE);
         }
@@ -795,8 +800,20 @@ impl TuxShell {
                 .store
                 .pin(&current)?
                 .ok_or("Could not verify the saved password reference.")?;
-            self.vault.erase(&vault::account(&current, &pin.key))?;
-            self.store.mark_saved(&current, false)?;
+            if self.removal.is_some() {
+                return Err("Wait for the previous password removal to finish.");
+            }
+            let account = vault::account(&current, &pin.key);
+            let vault = self.vault.clone();
+            let worker = std::thread::Builder::new()
+                .spawn(move || vault.erase(&account))
+                .map_err(|_| vault::UNAVAILABLE)?;
+            self.removal = Some(super::PendingRemoval {
+                host: current,
+                remove_host,
+                worker,
+            });
+            return Ok(());
         }
         if remove_host {
             self.store.remove(&current.id)?

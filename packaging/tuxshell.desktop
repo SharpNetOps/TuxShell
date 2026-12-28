@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TuxShell
+GenericName=SSH Client
+Comment=Connect to SSH servers in terminal tabs
+Exec=tuxshell
+Icon=tuxshell
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=SSH;Terminal;
+StartupWMClass=tuxshell

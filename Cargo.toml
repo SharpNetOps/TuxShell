@@ -5,10 +5,10 @@ resolver = "3"
 
 [package]
 name = "tuxshell"
-version = "0.3.1"
+version = "0.4.0"
 edition = "2024"
 publish = false
-description = "A Windows SSH client with saved hosts, server key verification and tabbed terminals"
+description = "A Windows and Linux SSH client with saved hosts, server key verification and tabbed terminals"
 authors = ["SharpNetOps"]
 license = "MIT"
 repository = "https://github.com/SharpNetOps/TuxShell"
@@ -39,6 +39,10 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphic
 
 [build-dependencies]
 winresource = "0.1"
+
+[target.'cfg(target_os = "linux")'.build-dependencies]
+cc = "1"
+pkg-config = "0.3"
 
 [profile.dev]
 debug = 0

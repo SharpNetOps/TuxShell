@@ -570,36 +570,64 @@ pub fn mono_font(size: f32, bold: bool, italic: bool) -> FontId {
     FontId::new(size, FontFamily::Name(name.into()))
 }
 
-pub fn configure(ctx: &Context) {
-    let mut fonts = FontDefinitions::default();
-    let dir = std::env::var_os("WINDIR")
+pub fn font_dir() -> std::path::PathBuf {
+    #[cfg(windows)]
+    return std::env::var_os("WINDIR")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| "C:/Windows".into())
         .join("Fonts");
+    #[cfg(not(windows))]
+    [
+        "/usr/share/fonts/truetype/dejavu",
+        "/usr/share/fonts/dejavu-sans-mono-fonts",
+        "/usr/share/fonts/dejavu",
+        "/usr/share/fonts/TTF",
+    ]
+    .into_iter()
+    .map(std::path::PathBuf::from)
+    .find(|dir| dir.join(MONO_FILE).is_file())
+    .unwrap_or_else(|| "/usr/share/fonts".into())
+}
+#[cfg(windows)]
+pub const MONO_FILE: &str = "consola.ttf";
+#[cfg(not(windows))]
+pub const MONO_FILE: &str = "DejaVuSansMono.ttf";
+
+pub fn configure(ctx: &Context) {
+    let mut fonts = FontDefinitions::default();
+    let dir = font_dir();
+    #[cfg(windows)]
+    let files = [
+        "segoeui.ttf",
+        "seguisb.ttf",
+        MONO_FILE,
+        "consolab.ttf",
+        "consolai.ttf",
+        "consolaz.ttf",
+    ];
+    #[cfg(not(windows))]
+    let files = [
+        "DejaVuSans.ttf",
+        "DejaVuSans-Bold.ttf",
+        MONO_FILE,
+        "DejaVuSansMono-Bold.ttf",
+        "DejaVuSansMono-Oblique.ttf",
+        "DejaVuSansMono-BoldOblique.ttf",
+    ];
     let plain = FontFamily::Proportional;
     let mono = FontFamily::Monospace;
-    for (file, fam, base) in [
-        ("segoeui.ttf", plain.clone(), plain.clone()),
-        ("seguisb.ttf", bold_font(14.).family, plain.clone()),
-        ("consola.ttf", mono.clone(), mono.clone()),
-        (
-            "consolab.ttf",
-            mono_font(15., true, false).family,
-            mono.clone(),
-        ),
-        (
-            "consolai.ttf",
-            mono_font(15., false, true).family,
-            mono.clone(),
-        ),
-        (
-            "consolaz.ttf",
-            mono_font(15., true, true).family,
-            mono.clone(),
-        ),
-    ] {
+    for (file, (fam, base)) in files.into_iter().zip([
+        (plain.clone(), plain.clone()),
+        (bold_font(14.).family, plain.clone()),
+        (mono.clone(), mono.clone()),
+        (mono_font(15., true, false).family, mono.clone()),
+        (mono_font(15., false, true).family, mono.clone()),
+        (mono_font(15., true, true).family, mono.clone()),
+    ]) {
         let mut fallbacks = fonts.families[&base].clone();
-        if let Ok(bytes) = std::fs::read(dir.join(file)) {
+        if let Ok(bytes) = std::fs::read(dir.join(file))
+            && ab_glyph::FontRef::try_from_slice(&bytes).is_ok()
+        {
             fonts
                 .font_data
                 .insert(file.into(), FontData::from_owned(bytes).into());
@@ -607,7 +635,14 @@ pub fn configure(ctx: &Context) {
         }
         fonts.families.insert(fam, fallbacks);
     }
-    for file in ["seguisym.ttf", "msyh.ttc", "YuGothM.ttc", "malgun.ttf"] {
+    #[cfg(windows)]
+    let extra = ["seguisym.ttf", "msyh.ttc", "YuGothM.ttc", "malgun.ttf"];
+    #[cfg(not(windows))]
+    let extra = [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+    ];
+    for file in extra {
         if let Ok(bytes) = std::fs::read(dir.join(file)) {
             if ab_glyph::FontRef::try_from_slice(&bytes).is_err() {
                 continue;

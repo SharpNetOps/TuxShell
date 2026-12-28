@@ -20,7 +20,7 @@
 | Sign-in expired | Reconnect. The sign-in request has a five-minute deadline. |
 | Cannot read private key | Select the private key rather than its public companion. Use an absolute local path to a nonempty UTF-8 key file up to 1 MiB. Check the key format and passphrase. |
 | Authentication failed | Check the username and whether the server allows the selected password or key method. A successful key check verifies the server, not your account. |
-| Saved password unavailable | Clear **Use saved password** and type the current password. Check Windows Credential Manager for the current Windows account. |
+| Saved password unavailable | Clear **Use saved password** and type the current password. Check Windows Credential Manager or unlock the default Linux keyring. Linux needs a session D-Bus and a Secret Service provider such as GNOME Keyring. If removal fails, unlock the keyring and try again. |
 | Paste blocked | Use plain text, remove hidden controls and split large pastes. Review every line before confirming. |
 
-For a reproducible bug, [open an issue](https://github.com/SharpNetOps/TuxShell/issues/new/choose) with the app version, Windows version, exact error and steps using fictional data. Keep passwords, private keys, internal addresses, database files and raw terminal output out of reports. Follow the [security policy](../SECURITY.md) for suspected vulnerabilities.
+For a reproducible bug, [open an issue](https://github.com/SharpNetOps/TuxShell/issues/new/choose) with the app version, operating system version, exact error and steps using fictional data. Keep passwords, private keys, internal addresses, database files and raw terminal output out of reports. Follow the [security policy](../SECURITY.md) for suspected vulnerabilities.

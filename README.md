@@ -2,11 +2,12 @@
 
 [![Rust](https://img.shields.io/badge/rust-stable-orange?logo=rust)](https://rust-lang.org)
 [![Windows build and tests](https://github.com/SharpNetOps/TuxShell/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/SharpNetOps/TuxShell/actions/workflows/windows.yml)
+[![Linux build and tests](https://github.com/SharpNetOps/TuxShell/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/SharpNetOps/TuxShell/actions/workflows/linux.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-bc3524)](LICENSE)
 
-TuxShell is a Windows SSH client written in Rust. Keep a searchable list of servers, verify their identities and work in several terminal tabs in one window.
+TuxShell is an SSH client for Windows and Linux written in Rust. Keep a searchable list of servers, verify their identities and work in several terminal tabs in one window.
 
-[Windows releases](https://github.com/SharpNetOps/TuxShell/releases) · [User guide](docs/guide.md) · [Troubleshooting](docs/troubleshooting.md) · [Changelog](CHANGELOG.md)
+[Releases](https://github.com/SharpNetOps/TuxShell/releases) · [User guide](docs/guide.md) · [Troubleshooting](docs/troubleshooting.md) · [Changelog](CHANGELOG.md)
 
 ![TuxShell's Hosts view with one favorite and four fictional servers](docs/images/hosts.png)
 
@@ -14,6 +15,18 @@ TuxShell is a Windows SSH client written in Rust. Keep a searchable list of serv
 
 1. Download the Windows x64 ZIP from [Releases](https://github.com/SharpNetOps/TuxShell/releases). If no package is available, [build from source](#build-from-source).
 2. Extract the ZIP and open `TuxShell.exe`. No installer is needed. The profile lives under `%LOCALAPPDATA%\TuxShell Rust`.
+
+## Install on Linux x86_64
+
+Download the package for your distribution. From the download directory run the matching command.
+
+| Distribution | Install version 0.4.0 |
+| --- | --- |
+| Ubuntu 24.04 | `sudo apt install ./tuxshell_0.4.0-1_amd64.deb` |
+| Fedora | `sudo dnf install ./tuxshell-0.4.0-1.x86_64.rpm` |
+| Arch Linux | `sudo pacman -U ./tuxshell-0.4.0-1-x86_64.pkg.tar.zst` |
+
+Launch **TuxShell** from the desktop menu or run `tuxshell`. Use a graphical session with OpenGL and a working desktop portal for file selection. To remember passwords, enable a Secret Service provider such as GNOME Keyring in your login session. Without one you can still enter passwords each time or use SSH keys.
 
 ## Open your first terminal
 
@@ -25,11 +38,13 @@ On first use, compare the **entire SHA256 fingerprint** with one you obtained in
 - **Terminal** keeps sessions in separate tabs. Use Ctrl+Tab to switch and Ctrl+Shift+V to paste. TuxShell asks before pasting multiple lines.
 - **Known hosts** lists verified keys by address and port. A changed key blocks sign-in. [Review the change](docs/troubleshooting.md#the-server-key-changed) before reconnecting.
 
-Saved passwords are optional and use Windows Credential Manager. The local SQLite database contains server details and key paths. See [local data and removal](docs/guide.md#local-data-and-removal).
+Saved passwords are optional and use Windows Credential Manager or Linux Secret Service. The local SQLite database contains server details and key paths. See [local data and removal](docs/guide.md#local-data-and-removal).
 
 ## Build from source
 
-Install the stable MSVC toolchain with [rustup](https://rustup.rs/) and **Desktop development with C++** in Visual Studio Build Tools, including a Windows SDK. Run these commands in PowerShell.
+On Linux install stable Rust, a C compiler, pkg-config and libsecret development files. On Ubuntu run `sudo apt install build-essential pkg-config libsecret-1-dev`, then run `cargo run --locked` in the repository.
+
+On Windows install the stable MSVC toolchain with [rustup](https://rustup.rs/) and **Desktop development with C++** in Visual Studio Build Tools, including a Windows SDK. Run these commands in PowerShell.
 
 ```powershell
 git clone https://github.com/SharpNetOps/TuxShell.git
@@ -37,9 +52,9 @@ Set-Location TuxShell
 cargo run --locked
 ```
 
-For an optimized executable, run `cargo build --release --locked`. The default output is `target\release\tuxshell.exe`. SQLite builds from source. Windows x64 is the release target.
+For an optimized executable, run `cargo build --release --locked`. The default output is `target\release\tuxshell.exe`. Linux produces `target/release/tuxshell`. SQLite builds from source.
 
-For distribution, run `cargo run --locked -p xtask` or use the [Windows workflow](https://github.com/SharpNetOps/TuxShell/actions/workflows/windows.yml). Both create a ZIP with third-party notices and check for local paths. A normal build on a fresh checkout can contain local paths, so use the packaged ZIP when sharing.
+For distribution follow the [packaging instructions](docs/releasing.md) to include third-party notices and check for local paths.
 
 ## Project
 

@@ -1,4 +1,4 @@
-//! Windows distribution only. A plain cargo build targets the application.
+//! Native Windows and Linux distribution. A plain cargo build targets the application.
 mod notices;
 use serde_json::Value;
 use std::{
@@ -11,7 +11,16 @@ use std::{
 use zip::{ZipWriter, write::SimpleFileOptions};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-const TARGET: &str = "x86_64-pc-windows-msvc";
+const LINUX: bool = cfg!(all(
+    target_os = "linux",
+    target_arch = "x86_64",
+    target_env = "gnu"
+));
+const TARGET: &str = if LINUX {
+    "x86_64-unknown-linux-gnu"
+} else {
+    "x86_64-pc-windows-msvc"
+};
 const FILES: &[&str] = &[
     "LICENSE",
     "README.md",
@@ -67,19 +76,21 @@ fn check_content(name: &str, bytes: &[u8], markers: &[String]) -> Result<()> {
 }
 
 fn main() -> Result<()> {
-    if !cfg!(all(
-        target_os = "windows",
-        target_arch = "x86_64",
-        target_env = "msvc"
-    )) {
-        return Err("Run packaging on Windows x64 with the MSVC Rust toolchain".into());
+    if !LINUX
+        && !cfg!(all(
+            target_os = "windows",
+            target_arch = "x86_64",
+            target_env = "msvc"
+        ))
+    {
+        return Err("Package on Windows x64 MSVC or Linux x86_64 GNU".into());
     }
     env::set_current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap())?;
     let root = env::current_dir()?
         .into_os_string()
         .into_string()
         .map_err(|_| "Invalid checkout path")?;
-    let profile = env::var("USERPROFILE")?;
+    let profile = env::var(if LINUX { "HOME" } else { "USERPROFILE" })?;
     let cargo = || Command::new(env!("CARGO"));
     let graph: Value = serde_json::from_slice(&run(cargo().args([
         "metadata",
@@ -135,19 +146,35 @@ fn main() -> Result<()> {
         }
     }
     let exe = fs::read(binary.ok_or("Missing TuxShell executable")?)?;
-    if !exe.starts_with(b"MZ") {
+    if LINUX {
+        if !exe.starts_with(b"\x7fELF\x02\x01") || exe.get(18..20) != Some(&[62, 0]) {
+            return Err("Expected a Linux x86_64 executable".into());
+        }
+    } else if !exe.starts_with(b"MZ") {
         return Err("Expected a Windows executable".into());
     }
     let notices = notices::collect(packages, &built)?;
-    let mut markers = vec![root, profile, r":\Users\".to_owned()];
+    let mut markers = if LINUX {
+        vec![format!("{root}/src/"), format!("{profile}/.cargo/")]
+    } else {
+        vec![root, profile, r":\Users\".to_owned()]
+    };
     markers.extend(
         ["COMPUTERNAME", "CARGO_HOME", "TEMP"]
             .into_iter()
+            .filter(|_| !LINUX)
             .filter_map(|k| env::var(k).ok()),
     );
+    let stage = tempfile::tempdir()?;
     let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
     let mut add = |name: &str, data: &[u8]| -> Result<()> {
         check_content(name, data, &markers)?;
+        if LINUX {
+            let path = stage.path().join("usr/share/doc/tuxshell").join(name);
+            fs::create_dir_all(path.parent().unwrap())?;
+            fs::write(path, data)?;
+            return Ok(());
+        }
         zip.start_file(
             name,
             SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated),
@@ -170,6 +197,19 @@ fn main() -> Result<()> {
         }
     }
     add("THIRD-PARTY-NOTICES.txt", notices.as_bytes())?;
+    if LINUX {
+        check_content("tuxshell", &exe, &markers)?;
+        fs::write(stage.path().join("tuxshell"), exe)?;
+        run(Command::new("bash")
+            .arg("packaging/linux.sh")
+            .arg(stage.path())
+            .arg(version))?;
+        println!(
+            "Built Linux packages in dist with notices for {} packages.",
+            built.len()
+        );
+        return Ok(());
+    }
     add("TuxShell.exe", &exe)?;
     let bytes = zip.finish()?.into_inner();
     let path = format!("dist/TuxShell-v{version}-windows-x64.zip");
