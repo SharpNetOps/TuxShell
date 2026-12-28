@@ -3,7 +3,7 @@ use crate::{
     config::*,
     host::{Host, Key, Pin, Result, canonical},
 };
-use chrono::{DateTime, Local, SecondsFormat, Utc};
+use jiff::{Timestamp, tz::TimeZone};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
 use std::{
     fs::{self, File, OpenOptions},
@@ -28,11 +28,16 @@ pub struct Store {
 }
 
 fn now() -> String {
-    Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true)
+    Timestamp::now().strftime("%Y-%m-%dT%H:%M:%SZ").to_string()
 }
 pub fn local_date(value: &str) -> String {
-    DateTime::parse_from_rfc3339(value)
-        .map(|d| d.with_timezone(&Local).format("%d-%m-%Y %H:%M").to_string())
+    value
+        .parse::<Timestamp>()
+        .map(|d| {
+            d.to_zoned_datetime(TimeZone::system())
+                .strftime("%d-%m-%Y %H:%M")
+                .to_string()
+        })
         .unwrap_or_default()
 }
 fn check_path(path: &Path, is_dir: bool) -> Result<()> {
