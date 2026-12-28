@@ -2,6 +2,10 @@
 
 [Home](../README.md) · [Troubleshooting](troubleshooting.md)
 
+## Install on Linux x86_64
+
+See the [installation commands](../README.md#install-on-linux-x86_64) for Ubuntu, Fedora and Arch. Launch `tuxshell` from a graphical session. Use UTF-8 paths for private keys.
+
 ## Install on Windows x64
 
 Download the Windows x64 ZIP from the [project releases page](https://github.com/SharpNetOps/TuxShell/releases). Select **Extract All** in File Explorer, open the extracted folder and launch `TuxShell.exe`. Keep the documentation and notices alongside the executable.
@@ -48,17 +52,17 @@ Drag to select text or right-click for clipboard actions. Plain Ctrl+C sends an 
 
 ## Local data and removal
 
-The Windows profile is `%LOCALAPPDATA%\TuxShell Rust`. Only one running instance can hold its profile lock.
+The Windows profile is `%LOCALAPPDATA%\TuxShell Rust`. Linux uses `$XDG_DATA_HOME/TuxShell Rust` or `~/.local/share/TuxShell Rust` when the variable is missing or relative. Only one running instance can hold its profile lock.
 
 | Location | Contents |
 | --- | --- |
 | `hosts.sqlite` | Hostnames, usernames, ports, key paths, favorites, last connection times, verified server keys, saved-password flags and motion preference |
 | `profile.lock` | File used to coordinate exclusive access |
-| Windows Credential Manager | Optional passwords under `TuxShell Rust/` entries tied to a host ID, endpoint, username and verified key |
+| Windows Credential Manager or Linux Secret Service | Optional passwords under `TuxShell Rust/` entries tied to a host ID, endpoint, username and verified key |
 | Your selected key file | Private key material remains at the selected location |
 
 Treat the SQLite file as sensitive. The app does not encrypt this database. Never attach it to a public report. The C++ edition has a separate profile with no automatic migration.
 
-**Update or back up.** Disconnect and close TuxShell. Copy the profile folder to a protected location before updating. Extract the new release into a separate folder. A profile backup excludes Credential Manager entries and external private keys. Review restored server fingerprints before connecting.
+**Update or back up.** Disconnect and close TuxShell. Copy the profile folder to a protected location before updating. Extract the new release into a separate folder. A profile backup excludes system keyring entries and external private keys. Review restored server fingerprints before connecting.
 
-**Uninstall.** Use **Forget password** for each saved login while the profile is available. Close TuxShell and remove the extracted application folder. To discard saved hosts and verified keys too, remove the profile folder after checking your backup. Removing the executable alone leaves the profile and credentials in place.
+**Uninstall.** Use **Forget password** for each saved login while the profile is available. Close TuxShell and remove the extracted application folder on Windows or uninstall `tuxshell` with your Linux package manager. To discard saved hosts and verified keys too, remove the profile folder after checking your backup. Removing the executable alone leaves the profile and credentials in place.

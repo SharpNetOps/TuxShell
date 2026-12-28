@@ -1,0 +1,19 @@
+pkgname=tuxshell
+pkgver=0.4.0
+pkgrel=1
+pkgdesc='SSH client with saved hosts and tabbed terminals'
+arch=('x86_64')
+url='https://github.com/SharpNetOps/TuxShell'
+license=('MIT')
+depends=('glibc' 'libsecret' 'libglvnd' 'libx11' 'libxcursor' 'libxi' 'libxrandr'
+         'libxcb' 'libxkbcommon' 'libxkbcommon-x11' 'wayland' 'ttf-dejavu')
+optdepends=('gnome-keyring: Secret Service for saved passwords'
+            'xdg-desktop-portal: system file chooser')
+options=('!strip' '!debug')
+source=("TuxShell-v${pkgver}-linux-x86_64.tar.gz")
+# packaging/arch.sh inserts the digest of the local xtask archive before makepkg.
+sha256sums=('ARCHIVE_SHA256')
+
+package() {
+    cp -a "$srcdir/usr" "$pkgdir/"
+}

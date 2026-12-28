@@ -115,7 +115,9 @@ mod windows {
         }
     }
 }
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(not(any(windows, target_os = "linux")))]
 impl Vault for Native {
     fn load(&self, _: &str) -> Result<Secret> {
         Err(UNAVAILABLE)

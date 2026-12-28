@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Added Linux x86_64 packages for Ubuntu, Fedora and Arch with desktop menu integration.
+- Added optional Secret Service password storage through libsecret. Password removal runs in the background and preserves the saved reference on failure.
+- Added private Linux profile permissions, XDG path selection, literal Unix key paths and DejaVu terminal metrics.
+- Windows x64 keeps the existing profile, verified hosts and Credential Manager identifiers. No database migration is required.
+
 ## 0.3.1
 
 - Updated bundled SQLite to fix CVE-2026-119375.

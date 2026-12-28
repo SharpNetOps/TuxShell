@@ -170,7 +170,10 @@ impl Host {
             return Err("Enter an SSH username without spaces or control characters.");
         }
         if let Some(path) = &mut self.key_path {
-            *path = path.trim().replace('\\', "/");
+            #[cfg(windows)]
+            {
+                *path = path.trim().replace('\\', "/");
+            }
             let absolute = std::path::Path::new(path).is_absolute();
             if !absolute
                 || path.starts_with("//")

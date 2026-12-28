@@ -46,6 +46,7 @@ fn main() -> eframe::Result {
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(config::APPLICATION_TITLE)
+            .with_app_id("tuxshell")
             .with_inner_size([config::STARTING_WIDTH, config::STARTING_HEIGHT])
             .with_min_inner_size([config::MINIMUM_WIDTH, config::MINIMUM_HEIGHT])
             .with_icon(art::icon()),

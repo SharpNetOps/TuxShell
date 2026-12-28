@@ -49,7 +49,7 @@ pub fn collect(packages: &[Value], built: &BTreeSet<String>) -> Result<String> {
         Ok(directory(p)?.join("LICENSE"))
     };
     let mut index = format!(
-        "TuxShell Windows build | third-party software and notices\nCargo packages including build tools: {}\nBracketed numbers refer to the license texts following this index.\nBundled SQLite: https://sqlite.org/copyright.html\n",
+        "TuxShell | third-party software and notices\nCargo packages including build tools: {}\nBracketed numbers refer to the license texts following this index.\nBundled SQLite: https://sqlite.org/copyright.html\n",
         built.len()
     );
     let mut texts: Vec<String> = Vec::new();

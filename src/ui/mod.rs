@@ -28,7 +28,14 @@ enum Page {
     Known,
 }
 
+struct PendingRemoval {
+    host: Host,
+    remove_host: bool,
+    worker: std::thread::JoinHandle<Result<()>>,
+}
+
 pub struct TuxShell {
+    removal: Option<PendingRemoval>,
     store: Store,
     vault: Arc<dyn Vault>,
     hosts: Vec<Host>,
@@ -66,6 +73,7 @@ impl TuxShell {
         let pins = store.pins()?;
         let motion = store.motion()?;
         Ok(Self {
+            removal: None,
             store,
             vault: Arc::new(vault::Native),
             hosts,
@@ -118,10 +126,15 @@ impl TuxShell {
         }
     }
     fn busy(&self, id: &str) -> bool {
-        self.tabs
-            .iter()
-            .chain(&self.retiring)
-            .any(|t| t.host.id == id && t.busy())
+        self.removing(id)
+            || self
+                .tabs
+                .iter()
+                .chain(&self.retiring)
+                .any(|t| t.host.id == id && t.busy())
+    }
+    fn removing(&self, id: &str) -> bool {
+        self.removal.as_ref().is_some_and(|op| op.host.id == id)
     }
     fn in_use(&self, endpoint: &str) -> bool {
         self.tabs
@@ -168,6 +181,10 @@ impl TuxShell {
         }
     }
     fn connect(&mut self, ctx: &Context, id: &str, replace: Option<u64>) {
+        if self.removing(id) {
+            self.message(IN_USE);
+            return;
+        }
         let host = match self.store.host(id) {
             Ok(h) => h,
             Err(_) => {
@@ -239,6 +256,25 @@ impl TuxShell {
         }
     }
     fn tick(&mut self, ctx: &Context) {
+        if let Some(op) = self.removal.take() {
+            if op.worker.is_finished() {
+                let result = op
+                    .worker
+                    .join()
+                    .unwrap_or(Err(vault::UNAVAILABLE))
+                    .and_then(|_| {
+                        self.store.mark_saved(&op.host, false)?;
+                        if op.remove_host {
+                            self.store.remove(&op.host.id)?;
+                        }
+                        Ok(())
+                    });
+                self.update_list(result);
+            } else {
+                self.removal = Some(op);
+                ctx.request_repaint_after(Duration::from_millis(50));
+            }
+        }
         let mut changes = Changes::default();
         for t in self.tabs.iter_mut().chain(&mut self.retiring) {
             t.tick(&self.store, ctx, &mut changes);
@@ -273,11 +309,12 @@ impl TuxShell {
                 ctx.send_viewport_cmd(ViewportCommand::CancelClose);
                 self.menu = None;
                 self.dialog = Some(Dialog::Confirm(Confirm::Quit(count)));
-            } else if self
-                .tabs
-                .iter()
-                .chain(&self.retiring)
-                .any(|t| t.worker.is_some())
+            } else if self.removal.is_some()
+                || self
+                    .tabs
+                    .iter()
+                    .chain(&self.retiring)
+                    .any(|t| t.worker.is_some())
             {
                 self.quitting = true;
             }
@@ -290,11 +327,12 @@ impl TuxShell {
                     tab.stop()
                 }
             }
-            if self
-                .tabs
-                .iter()
-                .chain(&self.retiring)
-                .any(|t| t.worker.is_some())
+            if self.removal.is_some()
+                || self
+                    .tabs
+                    .iter()
+                    .chain(&self.retiring)
+                    .any(|t| t.worker.is_some())
             {
                 ctx.send_viewport_cmd(ViewportCommand::CancelClose);
                 ctx.request_repaint_after(Duration::from_millis(10));

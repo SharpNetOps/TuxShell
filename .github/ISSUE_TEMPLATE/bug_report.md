@@ -9,7 +9,7 @@ For suspected vulnerabilities use SECURITY.md. Remove private addresses, usernam
 ### Environment
 
 - TuxShell version or commit:
-- Windows version and architecture:
+- Operating system version and architecture:
 - Release ZIP or source build:
 
 ### Steps to reproduce

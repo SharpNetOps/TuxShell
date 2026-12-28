@@ -237,8 +237,7 @@ impl Terminal {
         }
         static FACE: OnceLock<Option<FontArc>> = OnceLock::new();
         let face = FACE.get_or_init(|| {
-            let path =
-                std::path::PathBuf::from(std::env::var_os("WINDIR")?).join("Fonts/consola.ttf");
+            let path = crate::art::font_dir().join(crate::art::MONO_FILE);
             FontArc::try_from_vec(std::fs::read(path).ok()?).ok()
         });
         if let Some(face) = face {

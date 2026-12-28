@@ -280,6 +280,43 @@ fn responsive_pages_and_keyboard_navigation() {
     assert!(!d.app.motion && !d.app.store.motion().unwrap());
 }
 #[test]
+fn failed_password_removal_keeps_host_and_flag() {
+    struct Locked;
+    impl Vault for Locked {
+        fn save(&self, _: &str, _: &str) -> Result<()> {
+            unreachable!()
+        }
+        fn load(&self, _: &str) -> Result<Secret> {
+            unreachable!()
+        }
+        fn erase(&self, _: &str) -> Result<()> {
+            Err(vault::UNAVAILABLE)
+        }
+    }
+    let mut d = Driver::new();
+    d.app.vault = Arc::new(Locked);
+    let host = d.seed(sample());
+    d.app
+        .store
+        .approve(
+            &host,
+            &HostKey {
+                digest: [11; 32],
+                algorithm: "ssh-ed25519".into(),
+            },
+        )
+        .unwrap();
+    d.app.store.mark_saved(&host, true).unwrap();
+    d.app.refresh();
+    d.press("Host actions");
+    d.press("Remove host");
+    d.press("Remove host");
+    d.wait(|a| a.removal.is_none());
+    assert!(d.app.store.host(&host.id).unwrap().saved);
+    assert!(d.has(vault::UNAVAILABLE));
+}
+
+#[test]
 fn known_hosts_and_pin_removal() {
     let mut d = Driver::new();
     let host = d.seed(sample());
@@ -408,6 +445,7 @@ fn interactive_session_from_host_to_disconnect() {
     d.press("Host actions");
     d.press("Forget password");
     d.press("Forget password");
+    d.wait(|a| a.removal.is_none());
     assert!(local.vault.load(&account).is_err());
     assert!(!d.app.store.host(&host.id).unwrap().saved);
 }

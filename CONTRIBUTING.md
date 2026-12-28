@@ -4,10 +4,12 @@ Thanks for helping improve TuxShell. Read the [code of conduct](CODE_OF_CONDUCT.
 
 ## Choose a contribution
 
-- **Bug:** check [existing issues](https://github.com/SharpNetOps/TuxShell/issues) and include minimal steps, expected behavior, actual behavior, Windows version and TuxShell version. Use fictional examples.
+- **Bug:** check [existing issues](https://github.com/SharpNetOps/TuxShell/issues) and include minimal steps, expected behavior, actual behavior, operating system version and TuxShell version. Use fictional examples.
 - **Feature:** describe the task you want to complete and how you handle it today. Discuss large UI changes or database migrations before implementation.
 - **Security:** use the [private reporting process](SECURITY.md). Keep sensitive reproduction details out of public issues, pull requests and CI logs.
 - **Documentation:** check commands and links against the current code. Use the exact English labels displayed in the app.
+
+For Linux development see [building from source](README.md#build-from-source) and the [packaging guide](docs/releasing.md).
 
 ## Set up Windows development
 
