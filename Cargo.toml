@@ -25,11 +25,11 @@ ab_glyph = "0.2"
 base64 = "0.22"
 sha2 = "0.10"
 uuid = { version = "1", features = ["v4"] }
-chrono = "0.4"
 zeroize = "1.8"
 unicode-general-category = "1"
 arboard = { version = "3", default-features = false }
 rfd = "0.17"
+jiff = "1.1.1"
 
 [dev-dependencies]
 tempfile = "3"
