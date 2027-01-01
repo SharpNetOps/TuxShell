@@ -1,4 +1,4 @@
-# TuxShell
+# ![TuxShell](docs/images/tuxshell-banner.svg)
 
 [![Rust](https://img.shields.io/badge/rust-stable-orange?logo=rust)](https://rust-lang.org)
 [![Windows build and tests](https://github.com/SharpNetOps/TuxShell/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/SharpNetOps/TuxShell/actions/workflows/windows.yml)
