@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title description">
+  <title id="title">TuxShell</title>
+  <desc id="description">SSH client for Windows and Linux. A penguin works on a laptop in front of a mountain sunset.</desc>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .cursor { animation: blink 1.3s steps(1) infinite }
+      .eyes { transform-origin: 0 139px; animation: look 6s ease-in-out infinite }
+      .star { animation: shine 3.6s ease-in-out infinite alternate }
+      .late { animation-delay: -2.4s }
+      .meteor { animation: streak 10s ease-in infinite }
+      .cloud { animation: drift 16s ease-in-out infinite alternate }
+    }
+    @keyframes blink { 55% { opacity: 0 } }
+    @keyframes look {
+      0%, 42%, 46%, 100% { transform: scaleY(1) }
+      44% { transform: scaleY(.09) }
+    }
+    @keyframes shine { to { opacity: .25 } }
+    @keyframes streak {
+      0%, 60% { transform: translate(80px,-40px); opacity: 0 }
+      63% { opacity: 1 }
+      68%, 100% { transform: translate(-100px,50px); opacity: 0 }
+    }
+    @keyframes drift { to { transform: translateX(36px) } }
+  </style>
+  <defs>
+    <clipPath id="frame"><rect width="1200" height="300" rx="22"/></clipPath>
+    <radialGradient id="sky" cx="76%" cy="74%" r="62%" gradientTransform="translate(0 -.74) scale(1 2)">
+      <stop stop-color="#f27352"/>
+      <stop offset=".29" stop-color="#743840"/>
+      <stop offset=".62" stop-color="#2a2230"/>
+      <stop offset="1" stop-color="#15151f"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffdc96"/>
+      <stop offset=".52" stop-color="#ff8656"/>
+      <stop offset="1" stop-color="#df3d36"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2="0" y2="1">
+      <stop stop-color="#713744"/>
+      <stop offset="1" stop-color="#322438"/>
+    </linearGradient>
+    <linearGradient id="feathers" x2=".28" y2="1">
+      <stop stop-color="#303047"/>
+      <stop offset=".62" stop-color="#17172a"/>
+      <stop offset="1" stop-color="#0e0e1c"/>
+    </linearGradient>
+    <linearGradient id="face" x2="0" y2="1">
+      <stop stop-color="#fffaf5"/>
+      <stop offset=".64" stop-color="#f9f6fc"/>
+      <stop offset="1" stop-color="#bfb7d2"/>
+    </linearGradient>
+    <linearGradient id="lid" x2=".6" y2="1">
+      <stop stop-color="#46455e"/>
+      <stop offset="1" stop-color="#242339"/>
+    </linearGradient>
+    <linearGradient id="trail" x2="1" y2="0">
+      <stop stop-color="#ffdbb0"/>
+      <stop offset="1" stop-color="#ffb28e" stop-opacity="0"/>
+    </linearGradient>
+    <path id="spark" d="M0-7Q.8-.8 6 0Q.8.8 0 7Q-.8.8-6 0Q-.8-.8 0-7"/>
+    <path id="pine" d="M0 0l-2-9-13 2 8-11-6 1 8-12-5 1 7-12-4 1 7-20 7 20-4-1 7 12-5-1 8 12-6-1 8 11-13-2-1 9z"/>
+    <g id="grove">
+      <use xlink:href="#pine" transform="translate(0 3) scale(.65)"/>
+      <use xlink:href="#pine" transform="translate(15 5) scale(.9 1.05)"/>
+      <use xlink:href="#pine" transform="translate(32 1) scale(.56 .77)"/>
+      <use xlink:href="#pine" transform="translate(48 4) scale(.8 1.3)"/>
+      <use xlink:href="#pine" transform="translate(66 0) scale(.67)"/>
+    </g>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="300" fill="url(#sky)"/>
+    <g fill="#ffdcc0">
+      <g class="star">
+        <use xlink:href="#spark" x="606" y="106"/>
+        <use xlink:href="#spark" x="1074" y="42"/>
+        <circle cx="727" cy="64" r="2"/><circle cx="466" cy="43" r="1.5"/>
+        <circle cx="1115" cy="87" r="1.5"/><circle cx="646" cy="156" r="1.5"/>
+      </g>
+      <g class="star late">
+        <use xlink:href="#spark" x="771" y="94"/>
+        <use xlink:href="#spark" x="539" y="52"/>
+        <circle cx="1176" cy="35" r="2"/><circle cx="1007" cy="28" r="1.6"/>
+        <circle cx="642" cy="30" r="1.5"/><circle cx="572" cy="182" r="1.3"/>
+      </g>
+      <path class="meteor" opacity="0" fill="url(#trail)" d="M663 83l88-45-86 48a2 2 0 1 1-2-3"/>
+    </g>
+    <circle cx="906" cy="172" r="143" fill="url(#sun)"/>
+    <g class="cloud" fill="#ffca95" opacity=".52">
+      <path d="M704 123q58-3 72-7t43 1l36 6zM974 86q27-2 42-5t18 1l52 4z"/>
+      <path d="M742 135l71-5 51 5zM949 153l101-7 54 7z"/>
+    </g>
+
+    <!-- The far peaks catch the last light above the tree line. -->
+    <path fill="#b3504b" d="M640 241l123-84 18 2 40-30 70 61 98-35 42-38 26 25 54 38 89-62v182H640z"/>
+    <path fill="url(#ridge)" d="M494 260l117-61 13 3 81-79 32 29 9-1 77 70 102-23 81-23 23-22 12 1 52-55 16 6 36-36 37 40 18-11v202H494z"/>
+    <path fill="#f58967" d="M705 123l32 29 9-1 77 70-79-57 8 16-39-29 8 1zM1145 69l-26 48-6-3-39 49 19-44-35 36 35-56 16 6z"/>
+    <path fill="#ae5051" d="M705 123l-17 42-7-8-57 45zM1145 69l37 40 18-11v26l-18 2-23-21 6 18z"/>
+    <path fill="#302236" d="M404 290l149-55 39-2 77-37 34 14 29-8 61 34 102-18 64 12 103-45 19 2 119-52v165H404z"/>
+    <g fill="#201c2e">
+      <use xlink:href="#grove" transform="translate(570 262) scale(.7 .47)"/>
+      <use xlink:href="#grove" transform="translate(625 255) scale(1 .73)"/>
+      <use xlink:href="#grove" transform="translate(702 261) scale(.8 .55)"/>
+      <use xlink:href="#grove" transform="translate(1040 235) scale(1 .75)"/>
+      <use xlink:href="#grove" transform="translate(1115 221) scale(1.3 1)"/>
+      <path d="M408 295q201-72 360-40l432-57v102H408z"/>
+    </g>
+    <g fill="#12121f">
+      <use xlink:href="#grove" transform="translate(692 292) scale(.95 .6)"/>
+      <use xlink:href="#grove" transform="translate(759 287) scale(.74 .87)"/>
+      <use xlink:href="#grove" transform="translate(1025 280) scale(1.1 .94)"/>
+      <use xlink:href="#grove" transform="translate(1114 270) scale(1.55 1.68)"/>
+      <path d="M0 267q138-19 350 10t452-12q161 6 268-7t130-22v64H0z"/>
+    </g>
+
+    <!-- Penguin and terminal -->
+    <g transform="translate(906 0)">
+      <path fill="#10101e" d="M-83 169q-46 44-35 78 7 13 47-16H71q40 29 47 16 11-34-35-78z"/>
+      <path fill="url(#feathers)" d="M-88 151c0-55 40-92 88-92s88 37 88 92v43q0 79-88 79t-88-79z"/>
+      <path fill="url(#face)" d="M0 110c-32-30-72 4-61 53-32 48 3 95 61 95s93-47 61-95c11-49-29-83-61-53z"/>
+      <g class="eyes" fill="#1b1b2f">
+        <ellipse cx="-25" cy="139" rx="11" ry="15"/>
+        <ellipse cx="25" cy="139" rx="11" ry="15"/>
+        <g fill="white">
+          <circle cx="-28" cy="134" r="3"/><circle cx="22" cy="134" r="3"/>
+        </g>
+      </g>
+      <path fill="#ffa037" d="M-26 165l26-10 26 10-26 18z"/>
+      <path fill="#f4772c" d="M-26 165h52L0 183z"/>
+      <ellipse cy="274" rx="140" ry="8" fill="#090912"/>
+      <path fill="url(#lid)" stroke="#858099" stroke-width="2" d="M-80 190H80q9 0 7 10l-12 64H-75l-12-64q-2-10 7-10z"/>
+      <path fill="none" stroke="#ff9980" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M-20 216l13 11-13 11m21 0h19"/>
+      <path fill="#73718c" d="M-97 263H97q0 11-14 11H-83q-14 0-14-11"/>
+      <path fill="#39384d" d="M-20 263h40l-4 4h-32z"/>
+    </g>
+
+    <g font-family="'Segoe UI', Arial, sans-serif">
+      <text x="77" y="165" font-size="112" font-weight="700" letter-spacing="-3" fill="#fffaf6">TuxShell<tspan class="cursor" dx="9" dy="-16" fill="#ff9980">_</tspan></text>
+      <text x="84" y="221" font-size="30" fill="#e2dce2">SSH client for Windows and Linux</text>
+    </g>
+  </g>
+</svg>
